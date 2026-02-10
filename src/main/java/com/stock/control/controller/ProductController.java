@@ -1,5 +1,6 @@
 package com.stock.control.controller;
 
+import com.stock.control.domain.product.AvailableProductResponseDTO;
 import com.stock.control.domain.product.Product;
 import com.stock.control.domain.product.ProductCreateRequestDTO;
 import com.stock.control.domain.product.ProductResponseDTO;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
@@ -67,5 +69,10 @@ public class ProductController {
     public ResponseEntity<HttpStatus> deleteProduct (@PathVariable String code){
         productService.deleteProductByCode(code);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/available")
+    public List<AvailableProductResponseDTO> getAvailableProducts() {
+        return productService.getAvailableProducts();
     }
 }

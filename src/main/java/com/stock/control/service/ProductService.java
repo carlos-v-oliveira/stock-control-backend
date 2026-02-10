@@ -1,19 +1,24 @@
 package com.stock.control.service;
 
+import com.stock.control.domain.product.AvailableProductResponseDTO;
 import com.stock.control.domain.product.Product;
 import com.stock.control.domain.product.ProductCreateRequestDTO;
 import com.stock.control.domain.product.ProductResponseDTO;
 import com.stock.control.domain.product.ProductUpdateRequestDTO;
 import com.stock.control.domain.product.RawMaterialUsage;
 import com.stock.control.domain.product.RawMaterialUsageDTO;
+import com.stock.control.domain.rawMaterial.RawMaterial;
 import com.stock.control.repositories.ProductRepository;
-import jakarta.validation.Valid;
+import com.stock.control.repositories.RawMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -22,6 +27,7 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final RawMaterialRepository rawMaterialRepository;
 
     public Product createProduct(ProductCreateRequestDTO dto){
         if (productRepository.existsByCode(dto.code())) {
@@ -123,5 +129,45 @@ public class ProductService {
 
         Product product = productRepository.findByCode(code);
         productRepository.delete(product);
+    }
+
+    public List<AvailableProductResponseDTO> getAvailableProducts(){
+
+        List<Product> products = productRepository.findAll();
+        List<AvailableProductResponseDTO> availableProducts = new ArrayList<>();
+
+        for(Product product : products){
+
+            int available = Integer.MAX_VALUE;
+
+            for(RawMaterialUsage usage : product.getRawMaterials()){
+                if(rawMaterialRepository.existsByCode(usage.getCode())){
+                    RawMaterial material = rawMaterialRepository.findByCode(usage.getCode());
+                    if(material.getQuantity() < usage.getQuantity()){
+                        available = 0;
+                        break;
+                    } else if ((material.getQuantity()/ usage.getQuantity()) < available) {
+                        available = material.getQuantity()/ usage.getQuantity();
+                    }
+                } else {
+                    available = 0;
+                    break;
+                }
+            }
+            if(available > 0 && available != Integer.MAX_VALUE){
+                availableProducts.add(
+                    new AvailableProductResponseDTO(
+                            product.getCode(),
+                            product.getName(),
+                            product.getPrice(),
+                            available
+                    )
+                );
+            }
+        }
+
+        return availableProducts.stream()
+                .sorted(Comparator.comparing(AvailableProductResponseDTO::price).reversed())
+                .toList();
     }
 }
