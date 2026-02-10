@@ -19,6 +19,12 @@ target/
 *.iml
 *.ipr
 
+# Spring Boot secrets
+application.properties
+application.yml
+application-*.properties
+application-*.yml
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
