@@ -10,6 +10,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -34,6 +36,8 @@ public class Product {
     private String name;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
+
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb", nullable = false)
     @Convert(converter = RawMaterialUsageConverter.class)
     private Set<RawMaterialUsage> rawMaterials = new HashSet<>();
